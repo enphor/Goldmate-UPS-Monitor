@@ -1,0 +1,8 @@
+# Out-of-tree build artifacts (dotnet publish / build)
+bin/
+obj/
+out/
+
+# Shipped release zips (published as GitHub Release assets instead)
+*.zip
+probe/artifacts/

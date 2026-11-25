@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/UpsWatch.Core/UpsWatch.Core.csproj" />
+    <Project Path="src/UpsWatch.App/UpsWatch.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UpsWatch.Core.Tests/UpsWatch.Core.Tests.csproj" />
+  </Folder>
+</Solution>

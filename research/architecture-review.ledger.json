@@ -1,0 +1,741 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-architecture",
+      "title": "HID Architecture (top-level collection access modes) - Windows drivers",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If RIM opens a device in _exclusive_ mode, the user can still open a HID device interface without requesting read and write permissions and obtain HID device information via HIDClass support routines (HidD_GetXxx).",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "Sharing mode allows multiple applications to access a device.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "title": "CreateFileW function (fileapi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If this parameter is zero and CreateFile succeeds, the file or device cannot be shared and cannot be opened again until the handle to the file or device is closed.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "If this flag is not specified, then I/O operations are serialized, even if the calls to the read and write functions specify an OVERLAPPED structure.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "url": "https://raw.githubusercontent.com/libusb/hidapi/master/windows/hid.c",
+      "title": "libusb/hidapi windows/hid.c (reference HID client implementation)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "DWORD share_mode = FILE_SHARE_READ|FILE_SHARE_WRITE;",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/obtaining-hid-reports",
+      "title": "Obtaining HID Reports - Windows drivers",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "In addition, some devices don't support HidD_GetInputReport and become unresponsive if this routine is used.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "it doesn't have to specify overlapped I/O because the HID Client Drivers buffers reports in a ring buffer.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setnuminputbuffers",
+      "title": "HidD_SetNumInputBuffers function (hidsdi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The default number of input buffers is 32.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-readfile",
+      "title": "ReadFile function (fileapi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "This buffer must remain valid for the duration of the read operation.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_getinputreport",
+      "title": "HidD_GetInputReport function (hidsdi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Only use this routine to obtain the current state of a collection.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_getfeature",
+      "title": "HidD_GetFeature function (hidsdi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If the top-level collection includes report IDs, the caller must set the first byte of the ReportBuffer parameter to a nonzero report ID.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/nf-hidpi-hidp_getvaluecaps",
+      "title": "HidP_GetValueCaps function (hidpi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The routine successfully returned the capability data.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "url": "https://www.usb.org/sites/default/files/pdcv11.pdf",
+      "title": "USB-IF Usage Tables for HID Power Devices 1.1 (pdcv11.pdf)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "This specification defines two usage pages: the Power Device Page (x84) and the Battery System Page (x85).",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "Sending this command with 0 causes the shutdown to occur immediately.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-system_power_status",
+      "title": "SYSTEM_POWER_STATUS structure (winbase.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The number of seconds of battery life remaining, or –1 if remaining seconds are unknown or if the device is connected to AC power.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/power/pbt-apmpowerstatuschange",
+      "title": "PBT_APMPOWERSTATUSCHANGE event",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "This event can occur when battery life drops to less than 5 minutes, or when the percentage of battery life drops below 10 percent, or if the battery life changes by 3 percent.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-battery",
+      "title": "Win32_Battery class",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The system has access to AC so no battery is being discharged. However, the battery is not necessarily charging.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/power/enumerating-battery-devices",
+      "title": "Enumerating Battery Devices",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "To enumerate the battery devices on a local computer, use the SetupDiGetClassDevs function.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/power/battery-status-str",
+      "title": "BATTERY_STATUS structure",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The current battery voltage across the battery terminals, in millivolts (mv). If the voltage is unavailable, this member is BATTERY_UNKNOWN_VOLTAGE.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/power/wm-powerbroadcast",
+      "title": "WM_POWERBROADCAST message",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "A power setting change event has been received.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features",
+      "title": "Window Features (message-only windows)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "It is not visible, has no z-order, cannot be enumerated, and does not receive broadcast messages.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerpowersettingnotification",
+      "title": "RegisterPowerSettingNotification function (winuser.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Notifications are sent using WM_POWERBROADCAST messages with a wParam parameter of PBT_POWERSETTINGCHANGE.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/powersetting/nf-powersetting-powersettingregisternotification",
+      "title": "PowerSettingRegisterNotification function (powersetting.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Immediately after registration, the callback will be invoked with the current value of the power setting.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/power/power-setting-guids",
+      "title": "Power Setting GUIDs",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The computer is powered by a short-term power source such as a UPS device.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/microsoft.win32.systemevents",
+      "title": "SystemEvents class (Microsoft.Win32)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The form provides the message loop that is required by system events.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-initiatesystemshutdownexw",
+      "title": "InitiateSystemShutdownExW function (winreg.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "By default, users can enable the SE_SHUTDOWN_NAME privilege on the computer they are logged onto",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "A non-zero return value does not mean the logoff was or will be successful.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "If dwTimeout is zero, the computer shuts down without displaying the dialog box, and the shutdown cannot be stopped by AbortSystemShutdown.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "the shutdown will remain in progress until the user logged into the console session aborts the shutdown, saves changes, closes the application, or forces the application to close.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "Therefore, do not use zero for this parameter.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/shut-down-the-system",
+      "title": "Shut down the system - security policy setting",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Administrators Backup Operators Users",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-adjusttokenprivileges",
+      "title": "AdjustTokenPrivileges function (securitybaseapi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The token does not have one or more of the privileges specified in the NewState parameter. The function may succeed with this error value even if no privileges were adjusted.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-initiateshutdownw",
+      "title": "InitiateShutdownW function (winreg.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Beginning with Windows 8, InitiateShutdown always initiate a full system shutdown if the SHUTDOWN_HYBRID flag is absent.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "this function fails with a return value of ERROR_SHUTDOWN_USERS_LOGGED_ON.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-abortsystemshutdownw",
+      "title": "AbortSystemShutdownW function (winreg.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "To stop the local computer from shutting down, the calling process must have the SE_SHUTDOWN_NAME privilege.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shutdown/system-shutdown-reason-codes",
+      "title": "System Shutdown Reason Codes",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "An SSD file is created only if the SSD policy is enabled on the system.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shutdown/shutting-down",
+      "title": "Shutting Down (shutdown notifications)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Applications should not block system shutdown unless it is absolutely necessary.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps",
+      "title": "Acquiring high-resolution time stamps (QPC)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "QPC is completely independent of the system time and UTC.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "including the time when the machine was in a sleep state such as standby, hibernate, or connected standby.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.environment.tickcount64",
+      "title": "Environment.TickCount64 property",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Gets the number of milliseconds elapsed since the system started.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate",
+      "title": "SetThreadExecutionState function (winbase.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Forces the system to be in the working state by resetting the system idle timer.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/battery-settings",
+      "title": "Battery settings (power settings subgroup)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Windows will execute the Critical Battery Action when the battery is in the critical battery power state.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/battery-settings-critical-battery-action",
+      "title": "Critical battery action (BATACTIONCRIT)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The system shuts down when the critical battery level is reached.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/shell/notification-area",
+      "title": "Notifications and the Notification Area (Win32 shell)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The notification area is not for critical information that must be acted on immediately.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "it is added to the overflow section of the notification area by default.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "url": "https://support.microsoft.com/en-us/windows/customize-the-taskbar-notification-area-e159e8d2-9ac5-b2bd-61c5-bb63c1d437c3",
+      "title": "Customize the taskbar in Windows (system tray / overflow) - Microsoft Support",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "select if you want to enable the hidden icon menu (also referred to as overflow area), and which icons can appear in the system tray",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.notifyicon.showballoontip",
+      "title": "NotifyIcon.ShowBalloonTip method",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "This parameter is deprecated. Notification display times are now based on system accessibility settings.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "url": "https://support.microsoft.com/en-us/windows/notifications-and-do-not-disturb-in-windows-feeca47f-0baf-5680-16f0-8801db1a8466",
+      "title": "Notifications and Do Not Disturb in Windows - Microsoft Support",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "When playing a game",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-notifyicondataw",
+      "title": "NOTIFYICONDATAW structure (shellapi.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The path of the binary file is included in the registration of the icon's GUID and cannot be changed.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "url": "https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core",
+      "title": ".NET and .NET Core official support policy",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "LTS releases get free support and patches for three years.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/overview",
+      "title": "Single-file deployment overview (.NET)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If running on Windows, the files are extracted to a directory under %TEMP%/.net.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "Compression comes with a performance cost. On application start, the assemblies must be decompressed into memory, which takes some time.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying",
+      "title": ".NET application publishing overview",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The .NET Runtime can only be upgraded by releasing a new version of the app.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/trimming/incompatibilities",
+      "title": "Known trimming incompatibilities (.NET)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "so trimming support for Windows Forms apps is disabled in the .NET SDK currently.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot",
+      "title": "Native AOT deployment overview (.NET)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Windows: No built-in COM.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/sdk-errors/netsdk1100",
+      "title": "NETSDK1100: Set the EnableWindowsTargeting property to true",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "NETSDK1100 indicates that you're building a project that targets Windows on Linux or macOS.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.io.file.replace",
+      "title": "File.Replace method (System.IO)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Replaces the contents of a specified file with the contents of another file, deleting the original file and creating a backup of the replaced file.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys",
+      "title": "Run and RunOnce Registry Keys",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The data value for a key is a command line no longer than 260 characters.",
+          "added": "2026-11-23"
+        },
+        {
+          "text": "A program that is run from any of these keys should not write to the key during its execution",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-disallowstartifonbatteries-settingstype-element",
+      "title": "DisallowStartIfOnBatteries (settingsType) element - Task Scheduler schema",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The default setting for this element is True.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-stopifgoingonbatteries-settingstype-element",
+      "title": "StopIfGoingOnBatteries (settingsType) element - Task Scheduler schema",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Note that the default value has changed from previous versions of Task Scheduler.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.threading.mutex",
+      "title": "Mutex class (System.Threading)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If you do not specify a prefix when you create a named mutex, it takes the prefix Local\\.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/termserv/kernel-object-namespaces",
+      "title": "Kernel object namespaces",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "an application must have SeCreateGlobalPrivilege enabled in order to create a file-mapping object or symbolic link object in the global namespace.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw",
+      "title": "MoveFileExW function (winbase.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "This value can be used only if the process is in the context of a user who belongs to the administrators group or the LocalSystem account.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_register_notification",
+      "title": "CM_Register_Notification function (cfgmgr32.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Be sure to handle Plug and Play device events as quickly as possible.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_unregister_notification",
+      "title": "CM_Unregister_Notification function (cfgmgr32.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "Do not call CM_Unregister_Notification from a notification callback. Doing so may cause a deadlock because CM_Unregister_Notification waits for pending callbacks to finish.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/registering-for-notification-of-device-interface-arrival-and-device-removal",
+      "title": "Registering for Notification of Device Interface Arrival and Device Removal",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If you do not do this, your open handle prevents the query remove of this device from succeeding.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerdevicenotificationw",
+      "title": "RegisterDeviceNotificationW function (winuser.h)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The hRecipient parameter is a window handle.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "url": "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices",
+      "title": "Native interoperability best practices (.NET)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "If the delegate is eligible for collection before the native code finishes using the pointer, the application will crash.",
+          "added": "2026-11-23"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.closereason",
+      "title": "CloseReason enum (System.Windows.Forms)",
+      "accessed": "2026-11-23",
+      "quotes": [
+        {
+          "text": "The operating system is closing all applications before shutting down.",
+          "added": "2026-11-23"
+        }
+      ]
+    }
+  ]
+}

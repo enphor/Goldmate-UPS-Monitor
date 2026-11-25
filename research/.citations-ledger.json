@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": 1,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/idowell-hid.c",
+      "title": "NUT drivers/idowell-hid.c (iDowell HID 0.24)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 2,
+      "url": "https://github.com/networkupstools/nut/issues/3015",
+      "title": "NUT issue #3015: GoldenMate LiFePO4 UPS, 075d:0300",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 3,
+      "url": "https://github.com/user-attachments/files/22890401/usbhid-git-debug-full.log",
+      "title": "usbhid-ups -DDDDDD debug log, GoldenMate 1500VA 075d:0300 (270-byte descriptor)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 4,
+      "url": "https://github.com/networkupstools/nut/issues/3501",
+      "title": "NUT issue #3501: GoldenMate 06da:ffff (lsusb, HID objects)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 5,
+      "url": "https://github.com/networkupstools/nut/pull/3502",
+      "title": "NUT PR #3502: idowell-hid add 06da:ffff",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 6,
+      "url": "https://github.com/networkupstools/nut/pull/3555",
+      "title": "NUT PR #3555: idowell-hid LogMax fix, Windows 11 test, raw report decode",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 7,
+      "url": "https://github.com/networkupstools/nut/pull/3726",
+      "title": "NUT PR #3726: fix Usage Page of Good/ShutdownImminent flags",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 8,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/data/driver.list.in",
+      "title": "NUT data/driver.list.in (HCL source)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 9,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/docs/man/usbhid-ups.txt",
+      "title": "NUT usbhid-ups(8) man page source",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 10,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/docs/man/ups.conf.txt",
+      "title": "NUT ups.conf(5) man page source",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 11,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/docs/man/nutdrv_qx.txt",
+      "title": "NUT nutdrv_qx(8) man page source",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 12,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/microdowell-hid.c",
+      "title": "NUT drivers/microdowell-hid.c (075d:0201)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 13,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/libusb1.c",
+      "title": "NUT drivers/libusb1.c (GET_REPORT implementation)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 14,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/usbhid-ups.h",
+      "title": "NUT drivers/usbhid-ups.h (DEFAULT_POLLFREQ)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 15,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/NEWS.adoc",
+      "title": "NUT NEWS.adoc",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 16,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/libwinhid.c",
+      "title": "NUT drivers/libwinhid.c (native Windows HID backend)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 17,
+      "url": "https://github.com/networkupstools/nut/pull/3335",
+      "title": "NUT PR #3335: experimental libwinhid backend",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 18,
+      "url": "https://github.com/networkupstools/nut/issues/3717",
+      "title": "NUT issue #3717: winhid wrong boolean values, APC on Windows 11",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 19,
+      "url": "https://github.com/networkupstools/nut/pull/3723",
+      "title": "NUT PR #3723: winhid layout selection + feature writes",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 20,
+      "url": "https://github.com/networkupstools/nut/wiki/NUT-for-Windows",
+      "title": "NUT wiki: NUT for Windows",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 21,
+      "url": "https://github.com/networkupstools/nut/issues/1690",
+      "title": "NUT #1690 comment: Windows built-in HID battery driver vs libusb, Zadig",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 22,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/top-level-collections-opened-by-windows-for-system-use",
+      "title": "Microsoft: Top-level collections opened by Windows for system use",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 23,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-architecture",
+      "title": "Microsoft: HID architecture",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 24,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/obtaining-hid-reports",
+      "title": "Microsoft: Obtaining HID reports",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 25,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_getfeature",
+      "title": "Microsoft: HidD_GetFeature",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 26,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_getinputreport",
+      "title": "Microsoft: HidD_GetInputReport",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 27,
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidsdi/nf-hidsdi-hidd_setnuminputbuffers",
+      "title": "Microsoft: HidD_SetNumInputBuffers",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 28,
+      "url": "https://github.com/n3rd-bugs/UpsTray/blob/2d0535a9c4eaf1b7b6005400483507f53a779c94/README.md",
+      "title": "UpsTray README",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 29,
+      "url": "https://github.com/n3rd-bugs/UpsTray/blob/2d0535a9c4eaf1b7b6005400483507f53a779c94/src/upstray/winhid.py",
+      "title": "UpsTray winhid.py",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 30,
+      "url": "https://github.com/Alexxfromgit/UPS-BMC/blob/946ecb0eb23a44b3d01969b77a91e58baedfdfae/README.md",
+      "title": "UPS-BMC README",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 31,
+      "url": "https://github.com/gmy77/ups-monitor/blob/23386c554cca3b27707c35ad048022449aa15e68/src/hid.rs",
+      "title": "gmy77/ups-monitor hid.rs",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 32,
+      "url": "https://github.com/Vikquick/ups-status-widget/blob/babc0455b837052f64ee505b0a1e73caca52ffbd/src/Program.cs",
+      "title": "Vikquick/ups-status-widget Program.cs",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 33,
+      "url": "https://github.com/davidacampos/goldenmate-ups-interface",
+      "title": "davidacampos/goldenmate-ups-interface",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 34,
+      "url": "https://github.com/seschis/goldenmate-re-work",
+      "title": "seschis/goldenmate-re-work (BMS reverse engineering)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 35,
+      "url": "https://github.com/CuriousTech/GoldenChute",
+      "title": "CuriousTech/GoldenChute",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 36,
+      "url": "https://sourceforge.net/p/apcupsd/svn/HEAD/tree/trunk/doc/manual/manual.rst?format=raw",
+      "title": "apcupsd manual source (Windows USB Configuration)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 37,
+      "url": "https://raw.githubusercontent.com/torvalds/linux/master/drivers/hid/hid-quirks.c",
+      "title": "Linux drivers/hid/hid-quirks.c",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 38,
+      "url": "http://www.linux-usb.org/usb.ids",
+      "title": "linux-usb.org usb.ids",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 39,
+      "url": "https://alioth-lists.debian.net/pipermail/nut-upsuser/2011-January/006544.html",
+      "title": "nut-upsuser 2011-01: iDowell iBox 075d:0300",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 40,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/scripts/upower/95-upower-hid.hwdb",
+      "title": "NUT scripts/upower/95-upower-hid.hwdb",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 41,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/libhid.c",
+      "title": "NUT drivers/libhid.c (report buffer ageing)",
+      "accessed": "2026-11-23"
+    },
+    {
+      "id": 42,
+      "url": "https://github.com/networkupstools/nut/blob/89fca354f3dcbe99c9180e1ddb3ba1c3fea83dd5/drivers/usbhid-ups.c",
+      "title": "NUT drivers/usbhid-ups.c (poll loop)",
+      "accessed": "2026-11-23"
+    }
+  ]
+}
