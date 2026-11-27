@@ -16,8 +16,9 @@ internal sealed class HidPoller : IDisposable
     private Thread? _th;
     private volatile bool _stop, _rescan, _batteryHint;
     private FeatureReport01.Snapshot? _latest;
+    private InputReport06.Snapshot? _latestAnalog;
     private DateTime _lastOkUtc = DateTime.MinValue;
-    private int _fails;
+    private int _fails, _analogFails;
 
     public int Vid { get; } public int Pid { get; }
 
@@ -26,6 +27,13 @@ internal sealed class HidPoller : IDisposable
     public void Start() => (_th = new Thread(Loop) { IsBackground = true, Name = "HidPoller" }).Start();
     public void Rescan() { _rescan = true; }
     public void SetBatteryHint(bool b) => _batteryHint = b;
+
+    /// <summary>Live analog telemetry from INPUT 0x06 (battery V, output VAC,
+    /// discharge current). Supplementary: never gates the link-lost logic.</summary>
+    public InputReport06.Snapshot? Analog
+    {
+        get { lock (_lk) return _latestAnalog; }
+    }
 
     public (FeatureReport01.Snapshot? Snap, DateTime LastOkUtc, bool Lost) State
     {
@@ -57,6 +65,13 @@ internal sealed class HidPoller : IDisposable
                         {
                             if (_fails >= 3) AppLog.Line("HID link recovered");
                             _latest = snap; _lastOkUtc = DateTime.UtcNow; _fails = 0;
+
+                            // Analog frame rides along with each successful feature poll.
+                            byte[] a = new byte[InputReport06.Size]; a[0] = InputReport06.ReportId;
+                            var ana = TryGetInput(_h, a, 1500) ? InputReport06.Decode(a) : null;
+                            if (ana != null) { _latestAnalog = ana; _analogFails = 0; }
+                            else if (++_analogFails == 5)
+                                AppLog.Line("INPUT 0x06 analog frame not answering (telemetry fields stay n/a)");
                         }
                         else if (++_fails == 3)
                         {
@@ -87,7 +102,13 @@ internal sealed class HidPoller : IDisposable
             if (snap != null && snap.Present)
             {
                 _h = h; _path = path;
-                lock (_lk) { _latest = snap; _lastOkUtc = DateTime.UtcNow; _fails = 0; }
+                byte[] a = new byte[InputReport06.Size]; a[0] = InputReport06.ReportId;
+                var ana = TryGetInput(h, a, 1500) ? InputReport06.Decode(a) : null;
+                lock (_lk)
+                {
+                    _latest = snap; _lastOkUtc = DateTime.UtcNow; _fails = 0;
+                    _latestAnalog = ana; _analogFails = 0;
+                }
                 AppLog.Line($"UPS attached: {path}");
                 return;
             }
@@ -98,7 +119,22 @@ internal sealed class HidPoller : IDisposable
 
     private void CloseHandle()
     {
-        if (_h != -1) { Win32.CloseHandle(_h); _h = -1; _path = null; }
+        if (_h != -1)
+        {
+            Win32.CloseHandle(_h); _h = -1; _path = null;
+            lock (_lk) _latestAnalog = null;   // stale analog must not outlive the handle
+        }
+    }
+
+    /// <summary>GET_INPUT_REPORT with hard timeout (same wedge protection as feature reads).</summary>
+    private static bool TryGetInput(nint h, byte[] b, int ms)
+    {
+        try
+        {
+            var t = Task.Run(() => Win32.HidD_GetInputReport(h, b, b.Length));
+            return t.Wait(ms) && t.Result;
+        }
+        catch { return false; }
     }
 
     /// <summary>GetFeature with hard timeout — a wedged control transfer never

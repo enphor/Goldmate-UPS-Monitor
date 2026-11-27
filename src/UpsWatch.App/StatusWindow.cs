@@ -55,6 +55,12 @@ internal sealed class StatusWindow : Form
     private readonly Label _lBattState = new();
     private readonly Label _lRuntimeCaption = new();
     private readonly Label _lRuntime = new();
+    private readonly Label _lBattVCaption = new();
+    private readonly Label _lBattV = new();
+    private readonly Label _lOutVCaption = new();
+    private readonly Label _lOutV = new();
+    private readonly Label _lLoadCaption = new();
+    private readonly Label _lLoad = new();
     private readonly Label _lFlags = new();
     private readonly Label _lLink = new();
     private readonly Label _logHint = new();
@@ -186,7 +192,20 @@ internal sealed class StatusWindow : Form
         _lRuntimeCaption.Location = new Point(18, 152);
         StyleLabel(_lRuntime, new Font("Segoe UI", 9f), Theme.TextPrimary);
         _lRuntime.Location = new Point(120, 148);
-        _batteryCard.Controls.AddRange(new Control[] { _gauge, _lPct, _lBattState, _lRuntimeCaption, _lRuntime });
+        StyleLabel(_lBattVCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        _lBattVCaption.Text = "BATTERY";
+        StyleLabel(_lBattV, new Font("Segoe UI", 9f), Theme.TextPrimary);
+        _lBattV.Text = "n/a";
+        StyleLabel(_lOutVCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        _lOutVCaption.Text = "OUTPUT";
+        StyleLabel(_lOutV, new Font("Segoe UI", 9f), Theme.TextPrimary);
+        _lOutV.Text = "n/a";
+        StyleLabel(_lLoadCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        _lLoadCaption.Text = "LOAD";
+        StyleLabel(_lLoad, new Font("Segoe UI", 9f), Theme.TextPrimary);
+        _lLoad.Text = "n/a";
+        _batteryCard.Controls.AddRange(new Control[] { _gauge, _lPct, _lBattState, _lRuntimeCaption, _lRuntime,
+            _lBattVCaption, _lBattV, _lOutVCaption, _lOutV, _lLoadCaption, _lLoad });
 
         // tiles
         StyleLabel(_lLink, new Font("Segoe UI", 9f), Theme.Success);
@@ -299,7 +318,19 @@ internal sealed class StatusWindow : Form
         _lRuntimeCaption.Location = new Point(18, y);
         _lRuntime.Location = new Point(_lRuntimeCaption.Right + 8,
                                        _lRuntimeCaption.Bottom - _lRuntime.Height);  // baseline-aligned
-        return Math.Max(_lRuntimeCaption.Bottom, _lRuntime.Bottom) + 16;
+        y = Math.Max(_lRuntimeCaption.Bottom, _lRuntime.Bottom) + 6;
+        _lBattVCaption.Location = new Point(18, y);
+        _lBattV.Location = new Point(_lBattVCaption.Right + 8,
+                                     _lBattVCaption.Bottom - _lBattV.Height);
+        y = Math.Max(_lBattVCaption.Bottom, _lBattV.Bottom) + 6;
+        _lOutVCaption.Location = new Point(18, y);
+        _lOutV.Location = new Point(_lOutVCaption.Right + 8,
+                                    _lOutVCaption.Bottom - _lOutV.Height);
+        y = Math.Max(_lOutVCaption.Bottom, _lOutV.Bottom) + 6;
+        _lLoadCaption.Location = new Point(18, y);
+        _lLoad.Location = new Point(_lLoadCaption.Right + 8,
+                                    _lLoadCaption.Bottom - _lLoad.Height);
+        return Math.Max(_lLoadCaption.Bottom, _lLoad.Bottom) + 16;
     }
 
     /// <returns>Tile height the single label needs.</returns>
@@ -386,6 +417,17 @@ internal sealed class StatusWindow : Form
         _lBattState.ForeColor = hid is { BatteryPresent: false } ? Theme.Danger : Theme.TextSecondary;
         _lRuntime.Text = hid?.RuntimeToEmptyWhileDischarging is uint s
             ? Fmt(s * 1000L) + " (discharging)" : "— (on mains: unreliable)";
+
+        // ---- analog telemetry (INPUT 0x06): battery V / output VAC / load ----
+        var an = _poller.Analog;
+        _lBattV.Text = an is not null ? $"{an.BatteryVolts:F2} V" : "n/a";
+        _lOutV.Text = an is not null
+            ? $"{an.OutputVoltsAc:F1} V AC" + (an.InverterRunning ? " (inverter)" : "")
+            : "n/a";
+        _lLoad.Text = an?.LoadWatts is double w && an.BatteryCurrentA is double a
+            ? $"{a:F1} A · ≈{w:F0} W"
+            : "— (not discharging)";
+        _lBattV.ForeColor = an is null ? Theme.TextSecondary : Theme.TextPrimary;
 
         // ---- flags + link tiles (coloring logic unchanged) ----
         if (hid is { } h)

@@ -15,6 +15,11 @@ runtime install required -- the release is a single self-contained
 - Reads UPS telemetry over raw HID (concurrently with the Windows
   battery driver, so the OS battery icon keeps working): input/battery
   state, remaining %, runtime-to-empty, charging, UPS shutdown-imminent.
+- Live analog telemetry from the firmware's hidden ASCII frame
+  (INPUT 0x06, undocumented - NUT treats it as padding): battery pack
+  voltage (0.01 V), UPS output voltage in VAC (inverter output on
+  battery, line/bypass on mains), discharge current (0.1 A) with
+  estimated load watts, and inverter running state.
 - Debounced shutdown policy: on-battery duration, low battery level,
   capacity cliff, UPS's own emergency command, and UPS-link-lost are
   separate triggers with hysteresis; a live countdown (default 60 s)
@@ -32,7 +37,7 @@ runtime install required -- the release is a single self-contained
 | Area | Content |
 |------|---------|
 | POWER  | mains/battery state, trigger reason, live countdown, postpone budget |
-| BATTERY| capsule gauge, remaining %, runtime-to-empty, charge state |
+| BATTERY| capsule gauge, remaining %, runtime-to-empty, charge state, battery V, output VAC, load A/W, inverter state |
 | TILES  | USB link health, raw UPS flags |
 | LOG    | live tail of `upswatch.log` with per-event coloring |
 
@@ -50,7 +55,7 @@ research/            firmware notes, product spec, architecture review
 ```
 
 The engine is deliberately OS-free (injected clock/executor/state store),
-so the whole shutdown policy is covered by 34 unit tests on any platform.
+so the whole shutdown policy is covered by 38 unit tests on any platform.
 
 ## Build
 

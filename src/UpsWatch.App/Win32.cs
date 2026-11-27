@@ -7,6 +7,7 @@ internal static class Win32
     // ---- HID ----
     [DllImport("hid.dll")] internal static extern void HidD_GetHidGuid(out Guid hidGuid);
     [DllImport("hid.dll")] internal static extern bool HidD_GetFeature(nint h, byte[] buf, int len);
+    [DllImport("hid.dll")] internal static extern bool HidD_GetInputReport(nint h, byte[] buf, int len);
 
     internal const uint GENERIC_READ = 0x80000000, GENERIC_WRITE = 0x40000000;
     internal const uint FILE_SHARE_READ = 1, FILE_SHARE_WRITE = 2;
