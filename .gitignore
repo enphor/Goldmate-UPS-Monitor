@@ -6,3 +6,5 @@ out/
 # Shipped release zips (published as GitHub Release assets instead)
 *.zip
 probe/artifacts/
+probe/deep/out*/
+probe/deep/pub/

@@ -62,7 +62,7 @@ internal static class Program
     // ============================ main flow ============================
     static void Run(double duration, string dir, string stamp)
     {
-        Log($"DeepProbe v2 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
+        Log($"DeepProbe v3 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
         Log(new string('=', 78));
 
         var (path, h, pp, caps) = OpenUps();
@@ -85,6 +85,8 @@ internal static class Program
             if (desc != null)
             {
                 fields = DescriptorParser.Parse(desc, Log);
+                // vendor lies about the voltage unit exponent (+5); raw/100 matches Win32_Battery (221 -> 2.21 V).
+                foreach (var f in fields) if (f.Units == 0x00F0D121 && f.UnitExp > 0) f.UnitExp = -2;
                 Log($"\nDescriptor parsed: {fields.Count(f => f.Type == MainItem.Input)} input fields, " +
                     $"{fields.Count(f => f.Type == MainItem.Feature)} feature fields, " +
                     $"{fields.Count(f => f.Type == MainItem.Output)} output fields");
@@ -129,7 +131,7 @@ internal static class Program
                 byte[] buf = new byte[Math.Max((int)caps.InputReportByteLength, 2)];
                 buf[0] = id;
                 var (ok, err) = GuardedControl($"GetInputReport 0x{id:X2}", b => HidD_GetInputReport(h, b, b.Length), buf, 1500);
-                Log(ok ? $"  INPUT 0x{id:X2}: {Hex(buf)}   ({DecodeStandard(id, pp, buf, REPORT_INPUT)})"
+                Log(ok ? $"  INPUT 0x{id:X2}: {Hex(buf)}   ({DecodeStandard(id, pp, buf, REPORT_INPUT)}){ExtraInputDecode(id, buf)}"
                        : $"  INPUT 0x{id:X2}: FAILED err={err} (normal: live data arrives on the interrupt pipe)");
             }
 
@@ -175,7 +177,7 @@ internal static class Program
                     if (ok || wait == 0)
                     {
                         byte id = buf[0];
-                        Log($"[{t:F1}s] INPUT 0x{id:X2}: {Hex(buf)}");
+                        Log($"[{t:F1}s] INPUT 0x{id:X2}: {Hex(buf)}{ExtraInputDecode(id, buf)}");
                         Log("        " + DecodeStandard(id, pp, buf, REPORT_INPUT));
                         Record("INPUT", id, t, buf, fields, samples);
                     }
@@ -340,6 +342,23 @@ internal static class Program
 
     // Known iDowell/GoldMate feature-0x01 frame (NUT idowell 270-byte-variant offsets,
     // incl. the leading report-id byte). Kept as a cross-check against the descriptor decode.
+    // vendor-specific decode for the two input reports HidP cannot see (const-flagged or usage-less items)
+    static string ExtraInputDecode(byte id, byte[] b)
+    {
+        if (b.Length < 2) return "";
+        if (id == 0x02 && b.Length >= 7)
+        {
+            string[] names = { "ACPresent", "Charging", "Discharging", "BelowRemCapLimit", "Good", "BatteryPresent", "ShutdownImminent" };
+            var active = new List<string>();
+            for (int k = 0; k < 7; k++) if ((b[1] & (1 << k)) != 0) active.Add(names[k]);
+            uint rt = BitConverter.ToUInt32(b, 3);
+            return $"\n        INPUT02: status=0x{b[1]:X2}[{string.Join(",", active)}] pct={b[2]}% runtime={(rt >= 125040 ? rt + "s (placeholder=unknown)" : rt + "s")}";
+        }
+        if (id == 0x06 && b.Skip(1).All(x => x >= 0x20 && x < 0x7F))
+            return $"\n        INPUT06 ASCII: \"{System.Text.Encoding.ASCII.GetString(b, 1, Math.Min(b.Length - 1, 32))}\"";
+        return "";
+    }
+
     static string DecodeIddFrame(byte[] f)
     {
         if (f.Length < 20) return "(feature < 20 B)";
