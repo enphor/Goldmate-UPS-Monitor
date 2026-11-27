@@ -62,7 +62,7 @@ internal static class Program
     // ============================ main flow ============================
     static void Run(double duration, string dir, string stamp)
     {
-        Log($"DeepProbe v3.1 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
+        Log($"DeepProbe v3.2 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
         Log(new string('=', 78));
 
         var (path, h, pp, caps) = OpenUps();
@@ -229,11 +229,11 @@ internal static class Program
         if (six.Count == 0) Log("  (no samples)");
         foreach (var g in six.GroupBy(x => x.txt))
             Log($"  x{g.Count(),3}: \"{g.Key}\"  (first at t={six.First(x => x.txt == g.Key).t:F1}s)");
-        Log("[INPUT 0x02 status/pct/runtime across run]");
+        Log("[INPUT 0x02 seq/pct/runtime across run]");
         var two = samples.Where(s => s.Item2 == MainItem.Input && s.Item3 == 0x02).Select(s => (t: s.Item1, d: s.Item4)).ToList();
         if (two.Count == 0) Log("  (no samples)");
-        foreach (var g in two.GroupBy(x => $"{x.d[1]:X2}/{x.d[2]}/{BitConverter.ToUInt32(x.d, 3)}"))
-            Log($"  x{g.Count(),3}: status=0x{g.First().d[1]:X2} pct={g.First().d[2]} runtime={BitConverter.ToUInt32(g.First().d, 3)}s  (first at t={g.First().t:F1}s)");
+        foreach (var g in two.GroupBy(x => $"{x.d[2]}/{BitConverter.ToUInt32(x.d, 3)}"))
+            Log($"  x{g.Count(),3}: seq {g.First().d[1]:X2}->{g.Last().d[1]:X2} pct={g.First().d[2]} runtime={BitConverter.ToUInt32(g.First().d, 3)}s  (first at t={g.First().t:F1}s)");
         return samples;
     }
 
@@ -367,14 +367,23 @@ internal static class Program
         if (b.Length < 2) return "";
         if (id == 0x02 && b.Length >= 7)
         {
-            string[] names = { "ACPresent", "Charging", "Discharging", "BelowRemCapLimit", "Good", "BatteryPresent", "ShutdownImminent" };
-            var active = new List<string>();
-            for (int k = 0; k < 7; k++) if ((b[1] & (1 << k)) != 0) active.Add(names[k]);
             uint rt = BitConverter.ToUInt32(b, 3);
-            return $"\n        INPUT02: status=0x{b[1]:X2}[{string.Join(",", active)}] pct={b[2]}% runtime={(rt >= 125040 ? rt + "s (placeholder=unknown)" : rt + "s")}";
+            return $"\n        INPUT02: seq={b[1]} pct={b[2]}% runtime={(rt >= 125040 ? rt + "s (placeholder=unknown)" : rt + "s")}";
         }
-        if (id == 0x06 && b.Skip(1).All(x => x >= 0x20 && x < 0x7F))
-            return $"\n        INPUT06 ASCII: \"{System.Text.Encoding.ASCII.GetString(b, 1, Math.Min(b.Length - 1, 32))}\"";
+        if (id == 0x06)
+        {
+            string s = System.Text.Encoding.ASCII.GetString(b, 1, Math.Min(b.Length - 1, 32));
+            if (s.Length == 32 && s.All(char.IsDigit))
+            {
+                static int D(string x) => int.TryParse(x, out int v) ? v : -1;
+                int cur = D(s[..4]), k900 = D(s[4..8]), outV = D(s[8..12]), pct = D(s[12..16]);
+                string flag = s[16..18]; int batt = D(s[18..24]), inv = D(s[24..28]);
+                string mode = flag == "00" ? "ON-BATTERY" : flag == "99" ? "ON-AC" : $"flag:{flag}";
+                return $"\n        INPUT06: [battery_current={cur / 10.0:F1}A{(cur > 999 ? " (n/a)" : "")}] [0900={k900 / 10.0}] " +
+                       $"[output={outV / 10.0:F1} VAC] [battery_pct={pct / 10.0:F1}%] [{mode}] " +
+                       $"[battery_voltage={batt / 10000.0:F4}V] [inverter={(inv >= 1000 ? "RUNNING" : "off")}] [tail={s[28..]}]";
+            }
+        }
         return "";
     }
 
