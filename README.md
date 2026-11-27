@@ -77,3 +77,30 @@ Settings and state persist under `%APPDATA%\UpsWatch\`.
 
 Firmware behavior cross-checked against NUT's `usbhid-ups` driver
 (idowell subdriver). Design prior art: NUT + upssched, apcupsd Win32 port.
+
+## DeepProbe - full USB data analysis
+
+`probe/deep/` contains **DeepProbe**, a standalone diagnostic tool that analyzes
+everything the UPS outputs over USB. It parses the raw HID report descriptor
+field-by-field (bit offsets, sizes, logical/physical ranges, engineering units),
+reads every feature report, captures asynchronous input reports, and samples
+telemetry over a time window, then prints a per-field analysis:
+
+```
+DeepProbe.exe                 # default: 30-second sample window
+DeepProbe.exe 60              # 60-second window
+DeepProbe.exe 0               # one-shot: descriptors + feature reports only
+```
+
+Output files (written next to the exe):
+
+- `deepprobe_<timestamp>.log`   - full human-readable analysis
+- `deepprobe_<timestamp>.json`  - field map + raw samples for offline analysis
+
+The analysis table flags each telemetry channel (input/output/bypass voltage,
+input/output current, frequency, apparent/active power, battery voltage,
+remaining capacity, runtime, load percent, temperature, fault flags) with
+min/max/last values and a CHANGES marker for anything that varied during the
+window - use it to see what the UPS actually reports versus what the app shows.
+
+Build: `dotnet publish probe/deep -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`
