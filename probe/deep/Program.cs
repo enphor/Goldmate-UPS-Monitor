@@ -62,7 +62,7 @@ internal static class Program
     // ============================ main flow ============================
     static void Run(double duration, string dir, string stamp)
     {
-        Log($"DeepProbe v1 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
+        Log($"DeepProbe v2 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
         Log(new string('=', 78));
 
         var (path, h, pp, caps) = OpenUps();
@@ -73,6 +73,12 @@ internal static class Program
 
             byte[]? desc = GetRawDescriptor(h);
             desc ??= DescriptorFromRegistry(path);
+            if (desc == null && path.Contains("vid_075d&pid_0300", StringComparison.OrdinalIgnoreCase))
+            {
+                desc = BuiltinDescriptor;
+                Log("   using BUILT-IN 270-byte descriptor (from NUT usbhid idowell debug log for 075d:0300;");
+                Log("   v8 caps on this unit match this variant: FEATURE 0x01=20B, INPUT 0x02=7B, INPUT 0x06=33B)");
+            }
             if (desc == null) { Log("!! could not obtain report descriptor; falling back to caps-only decode"); }
 
             List<Field> fields = [];
@@ -88,8 +94,11 @@ internal static class Program
             }
 
             // ---- one-shot pass: every feature id, then HidP cross-check ----
-            var featIds = fields.Where(f => f.Type == MainItem.Feature).Select(f => f.Id).Distinct().OrderBy(x => x)
-                                .DefaultIfEmpty(0).ToList();
+            // Blind-probe 0x01..0x0A as well: on this firmware GET_FEATURE for 0x01 works even
+            // when no descriptor was obtainable, and reads of 0x09/0x0A are safe (only writes to
+            // them hang the MCU - v8 verified).
+            var featIds = fields.Where(f => f.Type == MainItem.Feature).Select(f => f.Id)
+                                .Concat(Enumerable.Range(1, 10)).Distinct().OrderBy(x => x).ToList();
             var workingFeat = new List<byte>();
             Log($"\n[Feature reports declared by descriptor: {string.Join(", ", featIds.Select(x => "0x" + x.ToString("X2")))}]");
             foreach (byte id in featIds.Select(x => (byte)x))
@@ -458,6 +467,7 @@ internal static class Program
             if (h == -1) { Log($"  {p} - open failed {Marshal.GetLastWin32Error()}"); continue; }
             if (!HidD_GetPreparsedData(h, out var pp) || pp == 0 || HidP_GetCaps(pp, out var caps) != HIDP_STATUS_SUCCESS)
             { CloseHandle(h); continue; }
+            Log($"  {p}\n    caps: usage page 0x{caps.UsagePage:X4} usage 0x{caps.Usage:X4}  in={caps.InputReportByteLength}B out={caps.OutputReportByteLength}B feat={caps.FeatureReportByteLength}B");
             if (caps.UsagePage == 0x84) { HidD_FreePreparsedData(pp); HidD_GetPreparsedData(h, out pp); HidP_GetCaps(pp, out caps); _upsPath = p; return (p, h, pp, caps); }
             HidD_FreePreparsedData(pp); CloseHandle(h);
         }
@@ -513,21 +523,53 @@ internal static class Program
             var parts = ifacePath.Split('#');
             if (parts.Length < 4) return null;
             using var parent = Microsoft.Win32.Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Enum\HID\{parts[1]}");
-            if (parent == null) return null;
+            if (parent == null) { Log($"  registry: no HKLM\\...\\Enum\\HID\\{parts[1]} key"); return null; }
             foreach (var sub in parent.GetSubKeyNames())
             {
                 if (!sub.StartsWith(parts[2], StringComparison.OrdinalIgnoreCase)) continue;
                 using var dp = parent.OpenSubKey(sub + @"\Device Parameters");
-                if (dp?.GetValue("Device Descriptor") is byte[] dd && dd.Length > 9 && dd[6] == 0x22)
+                if (dp == null) { Log($"  registry: {sub}\\Device Parameters absent"); continue; }
+                if (dp.GetValue("Device Descriptor") is not byte[] dd)
                 {
-                    int rdLen = dd[7] | (dd[8] << 8);
-                    if (rdLen > 0 && 9 + rdLen <= dd.Length) return dd.AsSpan(9, rdLen).ToArray();
+                    Log($"  registry: {sub}\\Device Parameters has: [{string.Join(", ", dp.GetValueNames())}] - no cached descriptor blob");
+                    continue;
+                }
+                Log($"  registry: cached 'Device Descriptor' blob {dd.Length}B, first bytes: {Convert.ToHexString(dd, 0, Math.Min(dd.Length, 16)).ToLowerInvariant()}");
+                // standard hidclass layout: 6B header, [0x22, wLen LE, report-descriptor...]
+                foreach (int typeOff in new[] { 6, 0, 9 })
+                {
+                    if (dd.Length <= typeOff + 3 || dd[typeOff] != 0x22) continue;
+                    int rdLen = dd[typeOff + 1] | (dd[typeOff + 2] << 8);
+                    int dataOff = typeOff + 3;
+                    if (rdLen <= 0 || dataOff + rdLen > dd.Length) continue;
+                    var cand = dd.AsSpan(dataOff, rdLen).ToArray();
+                    try
+                    {
+                        var probe = DescriptorParser.Parse(cand, _ => { });
+                        if (probe.Count >= 5)
+                        {
+                            Log($"  registry: descriptor recovered at offset {typeOff} ({rdLen}B, {probe.Count} fields parse clean)");
+                            return cand;
+                        }
+                    }
+                    catch { }
                 }
             }
         }
-        catch { }
+        catch (Exception ex) { Log($"  registry: {ex.GetType().Name}: {ex.Message}"); }
         return null;
     }
+
+    // 270-byte report descriptor for 075d:0300 captured from `usbhid-ups -DDDDDD` debug log
+    // (NUT issue #3015, GoldenMate 1500VA) — matches this unit's caps exactly. Used only when
+    // neither the runtime IOCTL nor the registry cache yields one.
+    static readonly byte[] BuiltinDescriptor = Convert.FromHexString(
+        "05840904A1010924A100058485010925091F750495021500250FB10309FD790175089501150026FF00B10309FE790" +
+        "2B12309FF7902B12305850989B122058509D1098B250175019502B1A29506B1830585092C750825FF9501B18309832" +
+        "564B1820967B1820966B183096875205500150027FFFFFF756601109501B183058409406721D1F0005505751095012" +
+        "7FFFF0000B18309309501B18305840902A102058509D0094409450942096109D1096965005500250175019507B1839" +
+        "501B1A3C0058409578509752015FF27FFFFFF7F660110B1820956850AB182850275089501818305850966150025647" +
+        "508950181A30968660110550075209501150027FFFFFF7F81838506750895208183C0C0");
 
     static string ReadWStr(nint h, Func<nint, byte[], int, bool> getter)
     {
@@ -628,6 +670,7 @@ internal static class Program
 public sealed class Field
 {
     public int Type, Id, BitOffset, BitSize, Count;
+    public bool Const; // item had the Constant bit set (this firmware still sends live data in such items)
     public int LogMin, LogMax, PhysMin, PhysMax;
     public uint Units; public int UnitExp;
     public List<(ushort page, ushort usage)> Usages = [];
@@ -730,30 +773,50 @@ public static class DescriptorParser
                     int id = globals.ReportId;
                     int key = offsets.TryGetValue((rtype, id), out var o) ? o : 0;
                     int total = globals.ReportSize * globals.ReportCount;
-                    bool array = (count & 1) != 0; // bit2 of header: 1 = Array, 0 = Variable
-                    bool padding = (val & 0b001) != 0; // bit0 of Input/Feature item: 1 = Constant (padding)
+                    bool constant = (val & 0b001) != 0;  // bit0: 1 = Constant
+                    bool variable = (val & 0b010) != 0;  // bit1: 1 = Variable, 0 = Array
 
                     var usages = new List<(ushort, ushort)>();
-                    if (hasMinMax)
+                    if (hasMinMax && usageMax >= usageMin)
                         for (int u = usageMin; u <= usageMax && u - usageMin < 256; u++) usages.Add((page, (ushort)u));
                     else usages.AddRange(localUsages);
 
-                    if (!padding)
+                    // NOTE: cheap firmware (incl. this 075d:0300) flags REAL data items as
+                    // Constant (b1 83 / 81 83). Only a const item with NO declared usages is
+                    // treated as padding — and even that is kept as one raw block field,
+                    // because e.g. INPUT 0x06 (33B, all-const) is real telemetry here.
+                    if (total > 0)
                     {
-                        int n = array ? globals.ReportCount : 1;
-                        for (int f = 0; f < n; f++)
+                        if (constant && usages.Count == 0)
                         {
-                            var fd = new Field
+                            fields.Add(new Field
                             {
-                                Type = rtype, Id = id, BitOffset = key + f * globals.ReportSize,
-                                BitSize = globals.ReportSize, Count = 1,
+                                Type = rtype, Id = id, BitOffset = key, BitSize = total, Count = 1,
                                 LogMin = globals.LogMin, LogMax = globals.LogMax,
                                 PhysMin = globals.PhysMin, PhysMax = globals.PhysMax,
-                                Units = globals.Units, UnitExp = globals.UnitExp,
-                            };
-                            if (usages.Count > 0) fd.Usages.Add(usages[f % usages.Count]);
-                            fd.Path = MakePath(colStack, fd.Usages.Count > 0 ? fd.Usages[0] : ((ushort)0, (ushort)0), rtype, key + f * globals.ReportSize);
-                            fields.Add(fd);
+                                Units = globals.Units, UnitExp = globals.UnitExp, Const = true,
+                                Path = MakePath(colStack, (0, 0), rtype, key),
+                            });
+                        }
+                        else
+                        {
+                            int n = variable ? globals.ReportCount
+                                    : usages.Count > 0 ? Math.Min(globals.ReportCount, usages.Count)
+                                    : globals.ReportCount;
+                            for (int f = 0; f < n; f++)
+                            {
+                                var fd = new Field
+                                {
+                                    Type = rtype, Id = id, BitOffset = key + f * globals.ReportSize,
+                                    BitSize = globals.ReportSize, Count = 1, Const = constant,
+                                    LogMin = globals.LogMin, LogMax = globals.LogMax,
+                                    PhysMin = globals.PhysMin, PhysMax = globals.PhysMax,
+                                    Units = globals.Units, UnitExp = globals.UnitExp,
+                                };
+                                if (usages.Count > 0) fd.Usages.Add(usages[f % usages.Count]);
+                                fd.Path = MakePath(colStack, fd.Usages.Count > 0 ? fd.Usages[0] : ((ushort)0, (ushort)0), rtype, key + f * globals.ReportSize);
+                                fields.Add(fd);
+                            }
                         }
                     }
                     offsets[(rtype, id)] = key + total;
