@@ -62,7 +62,7 @@ internal static class Program
     // ============================ main flow ============================
     static void Run(double duration, string dir, string stamp)
     {
-        Log($"DeepProbe v3 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
+        Log($"DeepProbe v3.1 {DateTime.Now:yyyy-MM-dd HH:mm:ss} (duration {duration:F0}s)");
         Log(new string('=', 78));
 
         var (path, h, pp, caps) = OpenUps();
@@ -204,6 +204,14 @@ internal static class Program
                         }
                         Record("FEATURE", id, t, fr, fields, samples);
                     }
+                    foreach (byte iid in new byte[] { 0x02, 0x06 })
+                    {
+                        if (Volatile.Read(ref ctrlStuck) != 0) break;
+                        byte[] ib = new byte[Math.Max((int)caps.InputReportByteLength, 2)];
+                        ib[0] = iid;
+                        var (oki, _) = GuardedControl($"GetInputReport 0x{iid:X2}", b => HidD_GetInputReport(h, b, b.Length), ib, 1500);
+                        if (oki) Record("INPUT", iid, t, ib, fields, samples);
+                    }
                 }
 
                 if (t >= nextOs)
@@ -215,6 +223,17 @@ internal static class Program
             }
         }
         finally { if (oh != -1) { CancelIoEx(oh, 0); CloseHandle(oh); } }
+        Log("\n[INPUT 0x06 ASCII across run]");
+        var six = samples.Where(s => s.Item2 == MainItem.Input && s.Item3 == 0x06)
+                         .Select(s => (t: s.Item1, txt: System.Text.Encoding.ASCII.GetString(s.Item4, 1, Math.Min(s.Item4.Length - 1, 32)))).ToList();
+        if (six.Count == 0) Log("  (no samples)");
+        foreach (var g in six.GroupBy(x => x.txt))
+            Log($"  x{g.Count(),3}: \"{g.Key}\"  (first at t={six.First(x => x.txt == g.Key).t:F1}s)");
+        Log("[INPUT 0x02 status/pct/runtime across run]");
+        var two = samples.Where(s => s.Item2 == MainItem.Input && s.Item3 == 0x02).Select(s => (t: s.Item1, d: s.Item4)).ToList();
+        if (two.Count == 0) Log("  (no samples)");
+        foreach (var g in two.GroupBy(x => $"{x.d[1]:X2}/{x.d[2]}/{BitConverter.ToUInt32(x.d, 3)}"))
+            Log($"  x{g.Count(),3}: status=0x{g.First().d[1]:X2} pct={g.First().d[2]} runtime={BitConverter.ToUInt32(g.First().d, 3)}s  (first at t={g.First().t:F1}s)");
         return samples;
     }
 
@@ -293,7 +312,7 @@ internal static class Program
         if (f.LogMin < 0 && (raw & (1L << (f.BitSize - 1))) != 0) raw -= 1L << f.BitSize; // sign-extend
         if (f.PhysMin != 0 || f.PhysMax != 0)
             return f.PhysMin + (raw - f.LogMin) * (double)(f.PhysMax - f.PhysMin) / Math.Max(1, f.LogMax - f.LogMin);
-        int exp = (int)(sbyte)(f.UnitExp & 0xF); // decimal exponent nibble of HID Unit Exponent
+        int exp = f.UnitExp; // parser already stores the signed value (do NOT re-mask the nibble)
         if (f.Units != 0 && exp != 0) return raw * Math.Pow(10, exp);
         return raw;
     }
