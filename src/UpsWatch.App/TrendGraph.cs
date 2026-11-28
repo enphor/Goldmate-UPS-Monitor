@@ -109,7 +109,12 @@ internal sealed class TrendGraph : Control
         }
 
         // ---- plot area ----
-        int left = 40, right = 8, bottom = 18;
+        var flagsNP = TextFormatFlags.NoPadding;
+        var big = new Size(int.MaxValue, int.MaxValue);
+        int tinyH = TextRenderer.MeasureText("0", tiny, big, flagsNP).Height;
+        int left = TextRenderer.MeasureText("000", tiny, big, flagsNP).Width + 14;   // y-label gutter
+        int right = TextRenderer.MeasureText("NOW", tiny, big, flagsNP).Width / 2 + 6; // room for half of the "NOW" label
+        int bottom = tinyH + 8;                                                       // x-label row
         var plot = new Rectangle(left, topPad, Width - left - right, Height - topPad - bottom);
         if (plot.Width < 40 || plot.Height < 30) return;
 
@@ -139,8 +144,10 @@ internal sealed class TrendGraph : Control
             {
                 float y = Y(v);
                 g.DrawLine(grid, plot.Left, y, plot.Right, y);
-                TextRenderer.DrawText(g, v.ToString("F0"), tiny, new Rectangle(0, (int)y - 7, left - 6, 14),
-                    Theme.TextSecondary, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                var yl = v.ToString("F0");
+                var ysz = TextRenderer.MeasureText(yl, tiny, big, flagsNP);
+                int yy = (int)Math.Clamp(y - ysz.Height / 2f, 0, Height - ysz.Height);
+                TextRenderer.DrawText(g, yl, tiny, new Point(left - 6 - ysz.Width, yy), Theme.TextSecondary, flagsNP);
             }
             // time ticks
             for (int k = 0; k <= 4; k++)
@@ -149,8 +156,9 @@ internal sealed class TrendGraph : Control
                 g.DrawLine(grid, x, plot.Top, x, plot.Bottom);
                 long ago = win - win * k / 4;
                 string lbl = k == 4 ? "NOW" : ago >= 3_600_000 ? $"-{ago / 3_600_000.0:0.#}h" : ago >= 60_000 ? $"-{ago / 60_000}m" : $"-{ago / 1000}s";
-                TextRenderer.DrawText(g, lbl, tiny, new Rectangle((int)x - 24, plot.Bottom + 2, 48, 14), Theme.TextSecondary,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding);
+                var lsz = TextRenderer.MeasureText(lbl, tiny, big, flagsNP);
+                int lx0 = (int)Math.Clamp(x - lsz.Width / 2f, 0, Width - lsz.Width);   // never past the control edge
+                TextRenderer.DrawText(g, lbl, tiny, new Point(lx0, plot.Bottom + 4), Theme.TextSecondary, flagsNP);
             }
         }
         using (var frame = new Pen(Theme.Border, 1f))

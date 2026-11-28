@@ -125,7 +125,7 @@ internal sealed class HeaderBar : Panel
 
         DoubleBuffered = true;
         BackColor = Theme.HeaderBack;
-        Height = 56;   // now safe: OnResize sees fully-built children
+        Height = NeededHeight();   // now safe: OnResize sees fully-built children
         LayoutBrand();
     }
 
@@ -134,10 +134,14 @@ internal sealed class HeaderBar : Panel
     /// heights — fixed offsets collided once display scaling enlarged the
     /// fonts (v0.2.3: "UpsWatch" ran into "UPS monitor").
     /// </summary>
+    /// <summary>Header height that fits the MEASURED brand block + 4px color strip (never below 56).</summary>
+    internal int NeededHeight() =>
+        Math.Max(56, _title.Height + 2 + _sub.Height + 2 * 9 + 5);
+
     private void LayoutBrand()
     {
         int blockH = _title.Height + 2 + _sub.Height;
-        int top = Math.Max(2, (Height - blockH) / 2);
+        int top = Math.Max(2, (Height - 5 - blockH) / 2);   // centre above the 4px strip
         _glyph.Location = new Point(14, (Height - _glyph.Height) / 2);
         _title.Location = new Point(48, top);
         _sub.Location = new Point(50, _title.Bottom + 2);
@@ -167,8 +171,10 @@ internal sealed class HeaderBar : Panel
     {
         base.OnResize(eventargs);
         if (GearButton is null || PostponeButton is null) return;  // belt & braces during ctor
+        int need = NeededHeight();
+        if (Height < need) { Height = need; return; }           // re-enters OnResize with the right height
         LayoutBrand();
-        int y = Math.Max(4, (Height - GearButton.Height) / 2);
+        int y = Math.Max(4, (Height - 5 - GearButton.Height) / 2);
         GearButton.Location = new Point(Width - 12 - GearButton.Width, y);
         PostponeButton.Location = new Point(GearButton.Left - 8 - PostponeButton.Width, y);
     }

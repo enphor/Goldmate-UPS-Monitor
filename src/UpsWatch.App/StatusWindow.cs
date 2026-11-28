@@ -101,9 +101,10 @@ internal sealed class StatusWindow : Form
         Controls.Add(_header);
 
         _content.BackColor = Theme.WindowBack;
-        _content.Bounds = new Rectangle(0, 56, ClientSize.Width, ClientSize.Height - 56);
         _content.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         Controls.Add(_content);
+        PlaceContent();
+        _header.SizeChanged += (_, _) => PlaceContent();   // header grows with font/DPI scaling
 
         _monitor.Dock = DockStyle.Fill;
         _monitor.BackColor = Theme.WindowBack;
@@ -129,6 +130,12 @@ internal sealed class StatusWindow : Form
         _logRefresh.Tick += (_, _) => _logView.RefreshFrom(AppPaths.Log);
         _refresh.Start();
         _logRefresh.Start();
+    }
+
+    /// <summary>Content area always starts exactly at the header's bottom edge (header height is measured, not fixed).</summary>
+    private void PlaceContent()
+    {
+        _content.Bounds = new Rectangle(0, _header.Height, ClientSize.Width, Math.Max(0, ClientSize.Height - _header.Height));
     }
 
     protected override void OnHandleCreated(EventArgs e)
