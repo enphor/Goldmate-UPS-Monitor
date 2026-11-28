@@ -10,23 +10,26 @@ namespace UpsWatch.App;
 /// </summary>
 internal static class Theme
 {
-    // ---- palette ----
-    public static readonly Color WindowBack = Color.FromArgb(0x1B, 0x1B, 0x1E);
-    public static readonly Color Surface = Color.FromArgb(0x2A, 0x2A, 0x2E);
-    public static readonly Color Border = Color.FromArgb(0x3A, 0x3A, 0x40);
-    public static readonly Color TextPrimary = Color.FromArgb(0xF2, 0xF2, 0xF5);
-    public static readonly Color TextSecondary = Color.FromArgb(0x9A, 0xA0, 0xA8);
-    public static readonly Color Accent = Color.FromArgb(0x4C, 0xC2, 0xFF);   // electric blue
-    public static readonly Color AccentHover = Color.FromArgb(0x6C, 0xD0, 0xFF);
-    public static readonly Color Success = Color.FromArgb(0x6C, 0xCA, 0x86);
-    public static readonly Color Warning = Color.FromArgb(0xF0, 0xA0, 0x30);
+    // ---- palette: LCARS-inspired (near-black field, orange / lavender / sky accents) ----
+    public static readonly Color WindowBack = Color.FromArgb(0x05, 0x06, 0x0D);
+    public static readonly Color Surface = Color.FromArgb(0x0D, 0x10, 0x1E);
+    public static readonly Color Border = Color.FromArgb(0x2A, 0x2F, 0x52);
+    public static readonly Color TextPrimary = Color.FromArgb(0xEE, 0xF1, 0xFF);
+    public static readonly Color TextSecondary = Color.FromArgb(0x9A, 0xA6, 0xC8);
+    public static readonly Color Accent = Color.FromArgb(0xFF, 0x99, 0x33);        // LCARS orange
+    public static readonly Color AccentHover = Color.FromArgb(0xFF, 0xB3, 0x66);
+    public static readonly Color Lavender = Color.FromArgb(0xCC, 0x99, 0xCC);
+    public static readonly Color Sky = Color.FromArgb(0x7F, 0xC4, 0xFF);
+    public static readonly Color Peach = Color.FromArgb(0xFF, 0xCC, 0x99);
+    public static readonly Color Success = Color.FromArgb(0x7F, 0xE0, 0xA8);
+    public static readonly Color Warning = Color.FromArgb(0xFF, 0xCC, 0x55);
     public static readonly Color Danger = Color.FromArgb(0xFF, 0x5C, 0x5C);
-    public static readonly Color BtnSecondary = Color.FromArgb(0x33, 0x33, 0x38);
-    public static readonly Color BtnSecondaryHover = Color.FromArgb(0x3E, 0x3E, 0x46);
-    public static readonly Color HeaderBack = Color.FromArgb(0x20, 0x20, 0x24);   // app header bar
-    public static readonly Color Inset = Color.FromArgb(0x23, 0x23, 0x27);        // sunken wells: log view, inputs
-    public static readonly Color Track = Color.FromArgb(0x17, 0x17, 0x1A);        // gauge track (darkest)
-    public static readonly Color LogText = Color.FromArgb(0xC8, 0xCD, 0xD3);      // default log line
+    public static readonly Color BtnSecondary = Color.FromArgb(0x1A, 0x1E, 0x36);
+    public static readonly Color BtnSecondaryHover = Color.FromArgb(0x27, 0x2D, 0x4E);
+    public static readonly Color HeaderBack = Color.FromArgb(0x08, 0x09, 0x14);   // app header bar
+    public static readonly Color Inset = Color.FromArgb(0x08, 0x0A, 0x16);        // sunken wells: log view, inputs
+    public static readonly Color Track = Color.FromArgb(0x04, 0x05, 0x0B);        // gauge track (darkest)
+    public static readonly Color LogText = Color.FromArgb(0xC4, 0xCC, 0xEB);      // default log line
 
     /// <summary>Linear blend of two colors (t=0 → a, t=1 → b).</summary>
     public static Color Mix(Color a, Color b, float t) => Color.FromArgb(
@@ -61,6 +64,24 @@ internal static class Theme
     /// <summary>Symbol font at the given size, or null when no icon font exists.</summary>
     public static Font? IconFont(float size) =>
         IconFamily.Value is string name ? new Font(name, size) : null;
+
+    private static readonly Lazy<string> TechFamily = new(() =>
+    {
+        foreach (var name in new[] { "Bahnschrift", "Segoe UI Semibold", "Segoe UI" })
+        {
+            try
+            {
+                using var probe = new Font(name, 9f);
+                if (string.Equals(probe.Name, name, StringComparison.OrdinalIgnoreCase)) return name;
+            }
+            catch { /* try next */ }
+        }
+        return "Segoe UI";
+    });
+
+    /// <summary>Technical display face (Bahnschrift, DIN-like) with Segoe fallback; caller disposes.</summary>
+    public static Font Tech(float size, bool bold = false) =>
+        new(TechFamily.Value, size, bold ? FontStyle.Bold : FontStyle.Regular);
 
     /// <summary>"Segoe UI Semibold" when installed; bold Segoe UI otherwise.</summary>
     public static Font UiSemibold(float size)
@@ -134,8 +155,13 @@ internal sealed class CardPanel : Panel
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
         BackColor = Theme.WindowBack;
         ForeColor = Theme.TextPrimary;
-        Padding = new Padding(16, 38, 16, 14);
+        Padding = new Padding(22, 38, 16, 14);
     }
+
+    /// <summary>Spine / title accent color (LCARS color-coding per card).</summary>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Color CardColor { get; set; } = Theme.Accent;
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -144,25 +170,37 @@ internal sealed class CardPanel : Panel
         g.Clear(Theme.WindowBack);
 
         var rect = new Rectangle(0, 0, Width - 1, Height - 1);
-        using (var path = Theme.RoundRect(rect, 10))
-        using (var fill = new SolidBrush(Theme.Surface))
-        using (var pen = new Pen(Theme.Border))
+        using (var path = Theme.RoundRect(rect, 14))
         {
-            g.FillPath(fill, path);
+            using (var fill = new SolidBrush(Theme.Surface)) g.FillPath(fill, path);
+            // colored spine on the left edge, clipped to the card's rounded outline
+            var state = g.Save();
+            g.SetClip(path, CombineMode.Replace);
+            using (var spine = new SolidBrush(CardColor))
+                g.FillRectangle(spine, 0, 0, 9, Height);
+            g.Restore(state);
+            using var pen = new Pen(Theme.Border);
             g.DrawPath(pen, path);
         }
 
         if (CardTitle.Length > 0)
         {
-            var bar = new Rectangle(16, 14, 3, 14);
-            using (var barPath = Theme.RoundRect(bar, 1))
-            using (var barBrush = new SolidBrush(Theme.Accent))
+            using var titleFont = Theme.Tech(10f, true);
+            var sz = TextRenderer.MeasureText(g, CardTitle, titleFont, new Size(int.MaxValue, int.MaxValue),
+                TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, CardTitle, titleFont, new Point(22, 12),
+                CardColor, TextFormatFlags.NoPadding | TextFormatFlags.Left);
+            // title rail: thin line running out to a small end pill (LCARS header strip)
+            int ry = 12 + sz.Height / 2;
+            int x0 = 22 + sz.Width + 10, x1 = Width - 18;
+            if (x1 - x0 > 30)
             {
-                g.FillPath(barBrush, barPath);
+                using var rail = new Pen(Color.FromArgb(110, CardColor), 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                g.DrawLine(rail, x0, ry, x1 - 34, ry);
+                using var capB = new SolidBrush(Color.FromArgb(200, CardColor));
+                using var capP = Theme.RoundRect(new Rectangle(x1 - 28, ry - 3, 28, 6), 3);
+                g.FillPath(capB, capP);
             }
-            using var titleFont = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            TextRenderer.DrawText(g, CardTitle, titleFont, new Point(26, 12),
-                Theme.TextPrimary, TextFormatFlags.NoPadding | TextFormatFlags.Left);
         }
 
         base.OnPaint(e);
@@ -238,13 +276,13 @@ internal sealed class RoundedButton : Button
         if (_pressed && Enabled) fill = Theme.Mix(fill, Color.Black, 0.16f);
         Color border = Active || (Primary && Enabled) ? Theme.Accent : Theme.Border;
         Color ink = Primary
-            ? (Enabled ? Color.White : Theme.TextSecondary)
+            ? (Enabled ? Color.FromArgb(0x10, 0x0A, 0x00) : Theme.TextSecondary)
             : Active
                 ? Theme.AccentHover
                 : (Enabled ? Theme.TextPrimary : Theme.TextSecondary);
 
         var rect = new Rectangle(0, 0, Width - 1, Height - 1);
-        using (var path = Theme.RoundRect(rect, IconOnly ? 9 : 6))
+        using (var path = Theme.RoundRect(rect, Math.Max(6, rect.Height / 2)))
         using (var brush = new SolidBrush(fill))
         using (var pen = new Pen(border, Active ? 1.6f : 1f))
         {

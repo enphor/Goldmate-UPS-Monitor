@@ -106,15 +106,15 @@ internal sealed class HeaderBar : Panel
         // fires OnResize, which must never see null buttons (v0.2.0 crash).
         _glyph.Location = new Point(14, 14);
 
-        _title.Text = "UpsWatch";
-        _title.Font = Theme.UiSemibold(14f);
-        _title.ForeColor = Theme.TextPrimary;
+        _title.Text = "UPSWATCH";
+        _title.Font = Theme.Tech(15f, true);
+        _title.ForeColor = Theme.Accent;
         _title.AutoSize = true;
         _title.Location = new Point(48, 4);
 
-        _sub.Text = "UPS monitor";
-        _sub.Font = new Font("Segoe UI", 9f);
-        _sub.ForeColor = Theme.TextSecondary;
+        _sub.Text = "POWER SYSTEMS MONITOR";
+        _sub.Font = Theme.Tech(8f, true);
+        _sub.ForeColor = Theme.Lavender;
         _sub.AutoSize = true;
         _sub.Location = new Point(50, 32);
 
@@ -176,7 +176,14 @@ internal sealed class HeaderBar : Panel
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        using var pen = new Pen(Theme.Border);
-        e.Graphics.DrawLine(pen, 0, Height - 1, Width, Height - 1);   // 1px bottom border
+        var g = e.Graphics;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        // LCARS elbow strip along the bottom: orange | lavender | sky segments
+        int y = Height - 5;
+        int w = Width;
+        using (var o = new SolidBrush(Theme.Accent)) g.FillRectangle(o, 0, y, 180, 4);
+        using (var l = new SolidBrush(Theme.Lavender)) g.FillRectangle(l, 184, y, 90, 4);
+        using (var k = new SolidBrush(Theme.Sky)) g.FillRectangle(k, 278, y, 40, 4);
+        using (var d = new SolidBrush(Color.FromArgb(0x2A, 0x2F, 0x52))) g.FillRectangle(d, 322, y, Math.Max(0, w - 322), 4);
     }
 }

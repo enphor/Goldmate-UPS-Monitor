@@ -28,16 +28,28 @@ runtime install required -- the release is a single self-contained
   status window, with a per-outage cap.
 - Dead-man shutdown: the final countdown is armed in the Windows
   shutdown timer itself, so an app crash cannot cancel it.
-- Modern dark status window: live power/battery cards, capsule gauge,
-  colored event log tail, and a full settings page -- layout adapts to
-  any display scaling.
+- LCARS-inspired status window (v0.4.0): near-black field, orange /
+  lavender / sky color-coded cards with spines and title rails, pill
+  buttons, segmented header strip, Bahnschrift technical type (falls back
+  to Segoe UI). Live power/battery cards, event log tail and a full
+  settings page -- layout adapts to any display scaling.
+- Animated battery bar: 25 segments, level eases to the new value (0.1 %
+  resolution from the analog frame), a scanner sweep while charging, a
+  breathing leading segment while discharging, red pulse under 20 %.
+  The animation timer only runs while the window is visible.
+- Output-voltage trend graph: scrolling line of UPS output VAC with a
+  nominal band, min/avg/max readout, sky = mains / orange = on battery,
+  pulsing newest-sample marker, and 5 min / 30 min / 2 h range chips.
+  History (up to 2 h) is kept in memory while the app runs, even while
+  the window is hidden.
 
 ## Status window
 
 | Area | Content |
 |------|---------|
 | POWER  | mains/battery state, trigger reason, live countdown, postpone budget |
-| BATTERY| capsule gauge, remaining %, runtime-to-empty, charge state, battery V, output VAC, load A/W, inverter state |
+| BATTERY| animated segmented gauge, remaining %, runtime-to-empty, charge state, battery V, output VAC, load A/W, inverter state |
+| TREND  | output-voltage graph, 5 min / 30 min / 2 h |
 | TILES  | USB link health, raw UPS flags |
 | LOG    | live tail of `upswatch.log` with per-event coloring |
 
@@ -55,7 +67,7 @@ research/            firmware notes, product spec, architecture review
 ```
 
 The engine is deliberately OS-free (injected clock/executor/state store),
-so the whole shutdown policy is covered by 38 unit tests on any platform.
+so the whole shutdown policy is covered by 42 unit tests on any platform.
 
 ## Build
 

@@ -22,7 +22,7 @@ namespace UpsWatch.App;
 /// </summary>
 internal sealed class StatusWindow : Form
 {
-    private const int MinClientW = 760, MinClientH = 560;
+    private const int MinClientW = 760, MinClientH = 700;
     private const int Pad = 12, Gap = 10;
 
     private readonly AppSettings _cfg;
@@ -44,6 +44,10 @@ internal sealed class StatusWindow : Form
     private readonly CardPanel _linkCard = new();
     private readonly CardPanel _flagsCard = new();
     private readonly CardPanel _logCard = new();
+    private readonly CardPanel _trendCard = new();
+    private readonly TrendGraph _trend = new();
+    private readonly TrendSeries _outV = new();
+    private readonly Label _lTrendNow = new();
 
     // ---- live labels ----
     private readonly Label _lPower = new();
@@ -85,7 +89,7 @@ internal sealed class StatusWindow : Form
         // The layout below is pixel-deterministic at 96 DPI; let WinForms
         // re-scale nothing (mixed scaled/unscaled bounds were a clipping source).
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(960, 640);
+        ClientSize = new Size(980, 780);
         Font = new Font("Segoe UI", 9f);
         BackColor = Theme.WindowBack;
         ForeColor = Theme.TextPrimary;
@@ -164,16 +168,25 @@ internal sealed class StatusWindow : Form
         InitCard(_linkCard, "USB LINK");
         InitCard(_flagsCard, "UPS FLAGS");
         InitCard(_logCard, "EVENT LOG");
+        InitCard(_trendCard, "OUTPUT VOLTAGE TREND");
+        _powerCard.CardColor = Theme.Accent;
+        _batteryCard.CardColor = Theme.Sky;
+        _trendCard.CardColor = Theme.Lavender;
+        _linkCard.CardColor = Theme.Peach;
+        _flagsCard.CardColor = Theme.Peach;
+        _logCard.CardColor = Theme.Lavender;
+        _trend.Series = _outV;
+        _trendCard.Controls.Add(_trend);
 
         // POWER
-        StyleLabel(_lPower, new Font("Segoe UI", 22f, FontStyle.Bold), Theme.TextPrimary);
+        StyleLabel(_lPower, Theme.Tech(22f, true), Theme.TextPrimary);
         _lPower.Location = new Point(16, 34);
         StyleLabel(_lMode, new Font("Segoe UI", 9f), Theme.TextSecondary);
         _lMode.Location = new Point(18, 84);
-        StyleLabel(_lDueCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lDueCaption, Theme.Tech(8.5f, true), Theme.Lavender);
         _lDueCaption.Text = "SHUTDOWN IN";
         _lDueCaption.Location = new Point(18, 108);
-        StyleLabel(_lDue, new Font("Consolas", 28f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lDue, Theme.Tech(30f, true), Theme.TextSecondary);
         _lDue.Text = "—";
         _lDue.Location = new Point(16, 124);
         StyleLabel(_lPost, new Font("Segoe UI", 9f), Theme.TextSecondary);
@@ -183,24 +196,24 @@ internal sealed class StatusWindow : Form
         // BATTERY
         _gauge.MinimumSize = new Size(120, 30);   // manual width; no autosize pressure
         _gauge.SetBounds(16, 36, 420, 34);
-        StyleLabel(_lPct, new Font("Segoe UI", 20f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lPct, Theme.Tech(24f, true), Theme.TextSecondary);
         _lPct.Location = new Point(16, 78);
         StyleLabel(_lBattState, new Font("Segoe UI", 9f), Theme.TextSecondary);
         _lBattState.Location = new Point(120, 94);
-        StyleLabel(_lRuntimeCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lRuntimeCaption, Theme.Tech(8.5f, true), Theme.Lavender);
         _lRuntimeCaption.Text = "RUNTIME LEFT";
         _lRuntimeCaption.Location = new Point(18, 152);
         StyleLabel(_lRuntime, new Font("Segoe UI", 9f), Theme.TextPrimary);
         _lRuntime.Location = new Point(120, 148);
-        StyleLabel(_lBattVCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lBattVCaption, Theme.Tech(8.5f, true), Theme.Lavender);
         _lBattVCaption.Text = "BATTERY";
         StyleLabel(_lBattV, new Font("Segoe UI", 9f), Theme.TextPrimary);
         _lBattV.Text = "n/a";
-        StyleLabel(_lOutVCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lOutVCaption, Theme.Tech(8.5f, true), Theme.Lavender);
         _lOutVCaption.Text = "OUTPUT";
         StyleLabel(_lOutV, new Font("Segoe UI", 9f), Theme.TextPrimary);
         _lOutV.Text = "n/a";
-        StyleLabel(_lLoadCaption, new Font("Segoe UI", 8f, FontStyle.Bold), Theme.TextSecondary);
+        StyleLabel(_lLoadCaption, Theme.Tech(8.5f, true), Theme.Lavender);
         _lLoadCaption.Text = "LOAD";
         StyleLabel(_lLoad, new Font("Segoe UI", 9f), Theme.TextPrimary);
         _lLoad.Text = "n/a";
@@ -230,7 +243,7 @@ internal sealed class StatusWindow : Form
         _logCard.Controls.Add(_logView);
 
         _monitor.Controls.AddRange(new Control[]
-            { _powerCard, _batteryCard, _linkCard, _flagsCard, _logCard });
+            { _powerCard, _batteryCard, _trendCard, _linkCard, _flagsCard, _logCard });
     }
 
     private static void InitCard(CardPanel c, string title)
@@ -278,7 +291,13 @@ internal sealed class StatusWindow : Form
 
         _powerCard.SetBounds(Pad, Pad, halfW, heroH);
         _batteryCard.SetBounds(Pad + halfW + Gap, Pad, rightW, heroH);
-        int ty = Pad + heroH + Gap;
+        int trendY = Pad + heroH + Gap;
+        int trendH = Math.Clamp((h - trendY - Pad) / 3, 150, 230);
+        _trendCard.SetBounds(Pad, trendY, Math.Max(240, w - 2 * Pad), trendH);
+        int gTop = CardContentTop();
+        _trend.SetBounds(26, gTop, Math.Max(120, _trendCard.ClientSize.Width - 26 - 18),
+                         Math.Max(90, trendH - gTop - 14));
+        int ty = trendY + trendH + Gap;
         _linkCard.SetBounds(Pad, ty, halfW, tilesH);
         _flagsCard.SetBounds(Pad + halfW + Gap, ty, rightW, tilesH);
         int ly = ty + tilesH + Gap;
@@ -405,8 +424,10 @@ internal sealed class StatusWindow : Form
 
         // ---- battery gauge + percent + state ----
         int? pct = hid?.RemainingPctValid;
-        _gauge.Percent = pct;
+        var an0 = _poller.Analog;
+        _gauge.Level = an0 is not null && hid?.RemainingPctValid is not null ? an0.BatteryPct : pct;   // 0.1 % when analog is live
         _gauge.Charging = hid?.Charging == true;
+        _gauge.Discharging = hid?.Discharging == true;
         _lPct.Text = pct is int p ? $"{p} %" : "n/a";
         _lPct.ForeColor = Theme.BatteryLevelColor(pct);
         _lBattState.Text = hid is null ? "no report yet"
@@ -428,6 +449,8 @@ internal sealed class StatusWindow : Form
             ? $"{a:F1} A · ≈{w:F0} W"
             : "— (not discharging)";
         _lBattV.ForeColor = an is null ? Theme.TextSecondary : Theme.TextPrimary;
+        if (an is not null && !lost)
+            _outV.Add(Environment.TickCount64, an.OutputVoltsAc, an.OnBattery || hid?.Discharging == true);
 
         // ---- flags + link tiles (coloring logic unchanged) ----
         if (hid is { } h)
